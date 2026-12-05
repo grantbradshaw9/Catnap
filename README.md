@@ -7,6 +7,7 @@ A cosy, ad-free cat logic puzzle for Android. Place one cat in every row, every 
 - 1,000 hand-checked levels from 5×5 to 10×10, each with exactly one answer and solvable by logic alone
 - A daily puzzle with a streak, and endless free play (Hard, Expert, Fiendish)
 - You cross out every square yourself; hints explain the next deduction without making it for you
+- Stars, fish, player levels and ranks, 13 cats to unlock, 21 trophies and a daily treat (switch off under Settings → Celebrations)
 - Three hearts per puzzle (or turn them off), undo, drag to cross out many squares
 - No ads, no tracking, no accounts. The app has **no internet permission**, so it can't reach the network at all
 

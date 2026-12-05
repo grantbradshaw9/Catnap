@@ -1,34 +1,45 @@
 (function () {
   'use strict';
   const E = window.CatEngine, LEVELS = window.CATNAP_LEVELS;
-  const VERSION = '1.0';
+  const VERSION = '1.1';
   const $ = id => document.getElementById(id);
   const CS = 100, PAD = 6;
 
   const COLORS = [['pink', '#F6A6C1'], ['peach', '#FFC49B'], ['yellow', '#F8E08E'], ['green', '#B5DE9A'], ['mint', '#8ED9C2'],
     ['blue', '#9CC8F2'], ['lavender', '#C3B3F0'], ['sand', '#E2CDB0'], ['coral', '#F28F84'], ['grey', '#C9CDD6']];
   const COATS = [
-    { coat: '#F4A259', stripe: '#D97B2B', belly: '#FBD3A6', eye: '#3A2A20', line: '#2B2238' },
-    { coat: '#A9AFBD', stripe: '#7E8597', belly: '#DADDE5', eye: '#2E3B2A', line: '#2B2238' },
-    { coat: '#3A3646', stripe: '#3A3646', belly: '#57526A', eye: '#F6D55C', line: '#15121D' },
-    { coat: '#FBF7F0', stripe: '#E5D8C4', belly: '#FFFFFF', eye: '#3A6EA5', line: '#2B2238' },
-    { coat: '#EFD8B0', stripe: '#D2AD74', belly: '#FAEEDB', eye: '#4A3520', line: '#2B2238' },
-    { coat: '#8C6A54', stripe: '#5E4535', belly: '#C9A98F', eye: '#2E2A16', line: '#2B2238' }
+    { name: 'Ginger', coat: '#F4A259', stripe: '#D97B2B', belly: '#FBD3A6', eye: '#3A2A20', line: '#2B2238' },
+    { name: 'Smoky', coat: '#A9AFBD', stripe: '#7E8597', belly: '#DADDE5', eye: '#2E3B2A', line: '#2B2238' },
+    { name: 'Midnight', coat: '#3A3646', stripe: '#3A3646', belly: '#57526A', eye: '#F6D55C', line: '#15121D' },
+    { name: 'Snowball', coat: '#FBF7F0', stripe: '#E5D8C4', belly: '#FFFFFF', eye: '#3A6EA5', line: '#2B2238' },
+    { name: 'Butterscotch', coat: '#EFD8B0', stripe: '#D2AD74', belly: '#FAEEDB', eye: '#4A3520', line: '#2B2238' },
+    { name: 'Cocoa', coat: '#8C6A54', stripe: '#5E4535', belly: '#C9A98F', eye: '#2E2A16', line: '#2B2238' },
+    { name: 'Tuxedo', coat: '#2F2C3A', stripe: '#2F2C3A', belly: '#FFFFFF', eye: '#9BD86B', line: '#15121D', mask: '#FFFFFF' },
+    { name: 'Calico', coat: '#FBF5EC', stripe: '#FBF5EC', belly: '#FFFFFF', eye: '#4A3520', line: '#2B2238', patch: '#F0A050', patch2: '#3A3646' },
+    { name: 'Siamese', coat: '#F1E4CF', stripe: '#F1E4CF', belly: '#FFF7EA', eye: '#4D8FD6', line: '#2B2238', patch: '#6B4F3F', patch2: '#6B4F3F', mask: '#8A6A55' },
+    { name: 'Silver', coat: '#D3D9E2', stripe: '#6F7A8A', belly: '#EEF1F5', eye: '#4E9A6A', line: '#2B2238' },
+    { name: 'Strawberry', coat: '#F7A8BC', stripe: '#E77D9A', belly: '#FFD9E3', eye: '#5A2A3A', line: '#2B2238' },
+    { name: 'Goldie', coat: '#F6CB4A', stripe: '#E0A21E', belly: '#FFE9A6', eye: '#3A2A10', line: '#2B2238' },
+    { name: 'Galaxy', coat: '#433C8C', stripe: '#FFD66B', belly: '#6C63C7', eye: '#FFD66B', line: '#15121D', patch: '#7C5CC9', patch2: '#2B2766' }
   ];
   const SIZE_NAMES = { 5: 'Kittens', 6: 'Catnaps', 7: 'Cosy', 8: 'Snoozers', 9: 'Deep sleep', 10: 'Hibernation' };
   const DAILY_SIZE = [9, 7, 7, 8, 8, 9, 10]; // Sun..Sat
   const DIFFS = { hard: ['Hard', { tries: 4, harden: 120, maxLvl: 5 }], expert: ['Expert', { tries: 6, harden: 260, maxLvl: 6 }], fiendish: ['Fiendish', { tries: 8, harden: 600, maxLvl: 6 }] };
   const DAILY_OPTS = { tries: 6, harden: 300, maxLvl: 6 };
   const WIN_TITLES = ['Purrfect!', 'Sweet dreams!', 'Cat-tastic!', 'Meow-velous!', 'All tucked in!'];
-  const coatStyle = k => { const c = COATS[k % COATS.length]; return `--coat:${c.coat};--stripe:${c.stripe};--belly:${c.belly};--eye:${c.eye};--line:${c.line}`; };
+  const coatStyle = k => {
+    const c = COATS[k % COATS.length];
+    return `--coat:${c.coat};--stripe:${c.stripe};--belly:${c.belly};--eye:${c.eye};--line:${c.line};--patch:${c.patch || 'transparent'};--patch2:${c.patch2 || 'transparent'};--mask:${c.mask || 'transparent'}`;
+  };
 
   /* ---------- storage ---------- */
   const KEY = 'catnap.v1';
-  const DEF_SET = { hearts: true, conflicts: true, tapOrder: 'x', sound: true, haptics: true };
+  const DEF_SET = { celebrate: true, hearts: true, conflicts: true, tapOrder: 'x', sound: true, haptics: true };
   function fill(s) {
     s = s || {};
-    const o = Object.assign({ v: 1, levels: {}, daily: {}, saves: {}, free: 0, freeSize: 8, freeDiff: 'expert' }, s,
-      { settings: Object.assign({}, DEF_SET, s.settings || {}) });
+    const o = Object.assign({ v: 1, levels: {}, daily: {}, saves: {}, free: 0, freeSize: 8, freeDiff: 'expert', trophies: {}, treat: { last: '', day: 0 }, bestStreak: 0 }, s,
+      { settings: Object.assign({}, DEF_SET, s.settings || {}),
+        stats: Object.assign({ solved: 0, flawless: 0, fast: 0, big: 0, bigFast: 0, close: 0, owl: 0, fiendish: 0, noHintRun: 0, bestNoHint: 0 }, s.stats || {}) });
     if (!DIFFS[o.freeDiff]) o.freeDiff = 'expert';
     return o;
   }
@@ -89,7 +100,7 @@
       viewBox: `${-PAD} ${-PAD} ${S + 2 * PAD} ${S + 2 * PAD}`,
       html: `<defs><clipPath id="${id}"><rect width="${S}" height="${S}" rx="16"/></clipPath></defs>` +
         `<g clip-path="url(#${id})">${patches}<path d="${grid}" stroke="#2B2238" stroke-opacity=".2" stroke-width="2"/></g>` +
-        `<g class="g-hl"></g>` +
+        `<g class="g-hl"></g><g class="g-fx"></g>` +
         `<path d="${seams}" fill="none" stroke="#2B2238" stroke-width="7" stroke-linecap="round"/>` +
         `<rect width="${S}" height="${S}" rx="16" fill="none" stroke="#2B2238" stroke-width="10"/>` +
         `<g class="g-marks"></g>`
@@ -129,17 +140,21 @@
   const SFX = {
     x() { tone(540, 480, 0.05, 'triangle', 0.05); },
     clear() { tone(420, 360, 0.05, 'triangle', 0.035); },
-    cat() { tone(640, 1040, 0.09, 'sine', 0.09); tone(1040, 720, 0.18, 'sine', 0.07, 0.08); },
+    cat(k) { const m = Math.pow(1.06, Math.min(12, (k || 1) - 1)); tone(640 * m, 1040 * m, 0.09, 'sine', 0.09); tone(1040 * m, 720 * m, 0.18, 'sine', 0.07, 0.08); },
+    star(i) { const f = [988, 1175, 1397][i] || 1397; tone(f, f, 0.16, 'triangle', 0.08); tone(f * 1.5, f * 1.5, 0.22, 'sine', 0.04, 0.05); },
+    ding() { tone(1319, 1319, 0.12, 'triangle', 0.07); tone(1760, 1760, 0.25, 'triangle', 0.07, 0.1); },
+    fanfare() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.2, 'triangle', 0.07, i * 0.08)); },
+    coin() { tone(1568, 2093, 0.07, 'square', 0.025); },
     bad() { tone(190, 120, 0.22, 'square', 0.04); },
     hint() { tone(660, 660, 0.1, 'sine', 0.06); tone(880, 880, 0.14, 'sine', 0.06, 0.1); },
     win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.07, i * 0.11)); }
   };
-  function sfx(k) { if (store.settings.sound) try { SFX[k](); } catch (e) { /* audio blocked */ } }
+  function sfx(k, a) { if (store.settings.sound) try { SFX[k](a); } catch (e) { /* audio blocked */ } }
   function buzz(kind) {
     if (!store.settings.haptics) return;
     try {
       if (window.CatnapNative && window.CatnapNative.haptic) window.CatnapNative.haptic(kind);
-      else if (navigator.vibrate) navigator.vibrate(kind === 'heavy' ? [30, 40, 30] : kind === 'medium' ? 16 : 6);
+      else if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(kind === 'heavy' ? [30, 40, 30] : kind === 'medium' ? 16 : 6);
     } catch (e) { /* no vibration */ }
   }
 
@@ -155,6 +170,7 @@
     if (name === 'free') renderFree();
     if (name === 'settings') renderSettings();
     if (name === 'howto') renderHowto();
+    if (name === 'coll') renderColl();
     if (name === 'game') { sizeBoard(); startTimer(); }
   }
   function go(name) { if (stack[stack.length - 1] !== name) stack.push(name); showScreen(name); }
@@ -163,7 +179,7 @@
     if (!$('overlay').hidden) {
       const kind = $('overlay').dataset.kind;
       closeSheet();
-      if (kind === 'confirm') return true;
+      if (kind === 'confirm' || kind === 'pop') return true;
     }
     if (stack.length > 1) { stack.pop(); showScreen(stack[stack.length - 1]); return true; }
     return false;
@@ -198,6 +214,8 @@
     $('daily-sub').innerHTML = done ? `Solved in ${fmtTime(done.t)}` + (st > 1 ? ` · <b>${st}-day streak</b>` : '')
       : `${n}×${n} today` + (st > 0 ? ` · <b>${st}-day streak</b>` : '');
     const d = levelsDone();
+    renderHud();
+    $('coll-sub').textContent = `${catsUnlocked()} of ${COATS.length} cats · ${Object.keys(store.trophies).length} trophies`;
     $('levels-sub').textContent = d + ' of ' + LEVELS.length + ' solved';
     $('levels-bar').style.width = (100 * d / LEVELS.length) + '%';
   }
@@ -215,6 +233,8 @@
   $('b-free').addEventListener('click', () => go('free'));
   $('b-howto').addEventListener('click', () => go('howto'));
   $('b-settings').addEventListener('click', () => go('settings'));
+  $('b-coll').addEventListener('click', () => go('coll'));
+  $('b-hud').addEventListener('click', () => go('coll'));
 
   /* ---------- levels ---------- */
   function renderLevels() {
@@ -227,7 +247,9 @@
       for (let k = i; k < j; k++) {
         if (store.levels[k]) done++;
         const cls = store.levels[k] ? 'done' : k === next ? 'next' : '';
-        tiles += `<button class="lv ${cls} ${store.saves['L' + k] ? 'part' : ''}" data-l="${k}" aria-label="Level ${k + 1}">${k + 1}</button>`;
+        const r = store.levels[k], sn = r ? (r.s || starsOf(r)) : 0;
+        const st = r ? `<span class="lv-st">${'<i>★</i>'.repeat(sn)}${'★'.repeat(3 - sn)}</span>` : '';
+        tiles += `<button class="lv ${cls} ${store.saves['L' + k] ? 'part' : ''}" data-l="${k}" aria-label="Level ${k + 1}${r ? ', ' + sn + ' stars' : ''}">${k + 1}${st}</button>`;
       }
       html += `<div class="lv-group"><div class="lv-head"><h3>${n}×${n} · ${SIZE_NAMES[n]}</h3><span>${done}/${j - i}</span></div><div class="lv-grid">${tiles}</div></div>`;
       i = j;
@@ -266,6 +288,7 @@
 
   /* ---------- settings ---------- */
   const SETTINGS = [
+    ['celebrate', 'Celebrations', 'Cheers, sparkles, confetti and reward pop-ups.'],
     ['hearts', 'Hearts', 'A cat in the wrong spot costs one of three hearts. Off: a relaxed game where clashes are shown instead.'],
     ['conflicts', 'Show clashes', 'Tint cats that break a rule, and any row, column or room left with no free square.'],
     ['tapOrder', 'Tap to', 'Cross out: tap toggles ×, double-tap or hold for a cat. Place cat: tap toggles a cat, hold for ×.'],
@@ -297,11 +320,226 @@
       return;
     }
     clearTimeout(armT);
-    store = fill({ settings: store.settings }); persist();
+    store = fill({ settings: store.settings }); store.fish = 0; persist();
     b.classList.remove('armed'); b.textContent = 'Progress erased';
     setTimeout(() => { b.textContent = 'Reset all progress'; }, 2000);
     renderSettings();
   });
+
+  /* ================= REWARDS ================= */
+  const CAT_UNLOCK = [0, 0, 0, 40, 100, 180, 280, 400, 550, 750, 1000, 1400, 2000];
+  const RANKS = ['Kitten', 'Napper', 'Dozer', 'Snoozer', 'Dreamer', 'Night Owl', 'Moon Cat', 'Cat Whisperer', 'Grand Mouser', 'Legend'];
+  const TREATS = [5, 10, 15, 20, 25, 30, 50];
+  const PRAISE = ['Nice!', 'Great!', 'Purr-fect!', 'Amazing!', 'Paw-some!', 'Unstoppable!', 'Cat-tastic!', 'Legendary!'];
+  const TROPHIES = [
+    ['first', 'First nap', 'Solve your first puzzle', 'solved', 1],
+    ['flawless', 'Flawless', 'Solve a puzzle with no mistakes and no hints', 'flawless', 1],
+    ['zoomies', 'Zoomies', 'Solve a puzzle in under a minute', 'fast', 1],
+    ['nine', 'Nine lives', 'Finish a puzzle on your last heart', 'close', 1],
+    ['owl', 'Night owl', 'Solve a puzzle between midnight and 5 am', 'owl', 1],
+    ['bigbed', 'Big bed', 'Solve a 10×10', 'big', 1],
+    ['lightning', 'Lightning paws', 'Solve a 10×10 in under 5 minutes', 'bigFast', 1],
+    ['daily1', 'Early bird', 'Solve a daily puzzle', 'dailies', 1],
+    ['streak3', 'Three in a row', 'Keep a 3-day daily streak', 'bestStreak', 3],
+    ['streak7', 'Week of naps', 'Keep a 7-day daily streak', 'bestStreak', 7],
+    ['peek', 'No peeking', 'Solve 10 puzzles in a row without hints', 'bestNoHint', 10],
+    ['fiendish', 'Fiendish!', 'Solve a Fiendish free-play puzzle', 'fiendish', 1],
+    ['l10', 'Getting cosy', 'Solve 10 levels', 'levels', 10],
+    ['l50', 'Cat nap pro', 'Solve 50 levels', 'levels', 50],
+    ['l100', 'Century nap', 'Solve 100 levels', 'levels', 100],
+    ['l250', 'Quarter of the way', 'Solve 250 levels', 'levels', 250],
+    ['l500', 'Halfway home', 'Solve 500 levels', 'levels', 500],
+    ['l1000', 'Every cat asleep', 'Solve all 1,000 levels', 'levels', 1000],
+    ['stars100', 'Star gazer', 'Collect 100 stars', 'stars', 100],
+    ['stars1000', 'Constellation', 'Collect 1,000 stars', 'stars', 1000],
+    ['cats', 'Cat collector', 'Unlock every cat', 'cats', 13]
+  ];
+  const celebrate = () => store.settings.celebrate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const baseFish = n => 2 * n - 5;
+  const starsOf = r => 1 + (r.m === 0 ? 1 : 0) + (r.h === 0 ? 1 : 0);
+  const totalStars = () => Object.values(store.levels).reduce((a, r) => a + (r.s || starsOf(r)), 0);
+  const catsUnlocked = (fish = store.fish) => CAT_UNLOCK.filter(t => fish >= t).length;
+  const rankOf = L => RANKS[Math.min(RANKS.length - 1, Math.floor((L - 1) / 4))];
+  function levelInfo(xp) {
+    let L = 1, need = 60;
+    while (xp >= need) { xp -= need; L++; need = 40 + 20 * L; }
+    return { L, into: xp, need, pct: 100 * xp / need, rank: rankOf(L) };
+  }
+  // One-time: give earlier players fish for what they'd already solved.
+  if (typeof store.fish !== 'number') {
+    store.fish = 0;
+    for (const i in store.levels) { const r = store.levels[i]; r.s = r.s || starsOf(r); store.fish += baseFish(+(LEVELS[i] || '8').split(':')[0]) + 3 * r.s; }
+    for (const d in store.daily) store.fish += 2 * (baseFish(8) + 3 * starsOf(store.daily[d]));
+    store.fish += store.free * 15;
+    store.stats.solved = Object.keys(store.levels).length + Object.keys(store.daily).length + store.free;
+    persist();
+  }
+  function statVals() {
+    return Object.assign({}, store.stats, { levels: levelsDone(), dailies: Object.keys(store.daily).length, bestStreak: Math.max(store.bestStreak || 0, streak()), stars: totalStars(), cats: catsUnlocked() });
+  }
+  function newTrophies() {
+    const v = statVals(), got = [];
+    for (const t of TROPHIES) if (!store.trophies[t[0]] && (v[t[3]] || 0) >= t[4]) { store.trophies[t[0]] = dateKey(new Date()); got.push(t); }
+    return got;
+  }
+  function addFish(amount) {
+    const before = store.fish;
+    store.fish += amount;
+    const c0 = catsUnlocked(before), c1 = catsUnlocked();
+    return { amount, before, l0: levelInfo(before).L, l1: levelInfo(store.fish).L, newCats: [...Array(c1 - c0).keys()].map(i => c0 + i) };
+  }
+  function rewardPops(g) {
+    const pops = [];
+    if (g.l1 > g.l0) {
+      const newRank = rankOf(g.l1) !== rankOf(g.l0);
+      pops.push({ html: `<div class="badge-big">${g.l1}</div><h2>Level up!</h2><p>${newRank ? `New rank: <b>${rankOf(g.l1)}</b>. ` : ''}You’re now level ${g.l1}.</p>`, btn: 'Awesome!' });
+    }
+    for (const k of g.newCats) pops.push({ html: `<svg class="art big" viewBox="0 0 100 100"><use href="#cat" style="${coatStyle(k)}"/></svg><h2>New cat unlocked!</h2><p><b>${COATS[k].name}</b> will start napping on your boards.</p>`, btn: 'Meow!' });
+    return pops;
+  }
+  function runPops(list, done) {
+    if (!list.length) { if (done) done(); return; }
+    const p = list.shift();
+    openSheet('pop', `<div class="pop">${p.html}</div><button class="btn primary" data-a="ok">${p.btn}</button>`, sh => {
+      sh.querySelector('[data-a=ok]').onclick = () => { closeSheet(); runPops(list, done); };
+    });
+    sfx('fanfare'); buzz('medium'); confetti(80);
+  }
+  function renderHud() {
+    const li = levelInfo(store.fish);
+    $('hud-lvl').textContent = li.L;
+    $('hud-rank').textContent = li.rank;
+    $('hud-xpt').textContent = `${Math.floor(li.into)}/${li.need}`;
+    $('hud-xp').style.width = li.pct + '%';
+    $('hud-fish').textContent = store.fish.toLocaleString();
+  }
+  function renderColl() {
+    const li = levelInfo(store.fish), v = statVals(), have = catsUnlocked();
+    $('coll-fish').innerHTML = `<svg><use href="#i-fish"/></svg>${store.fish.toLocaleString()}`;
+    $('coll-lvl').innerHTML = `<span class="lvl-badge">${li.L}</span><div><b>${li.rank}</b><small>${Math.floor(li.need - li.into)} fish to level ${li.L + 1} · ${v.stars} stars</small><span class="xpbar"><i style="width:${li.pct}%"></i></span></div>`;
+    $('cats-h').textContent = `Cats · ${have} of ${COATS.length}`;
+    $('cat-grid').innerHTML = COATS.map((c, k) => {
+      const ok = k < have;
+      return `<div class="catc ${ok ? '' : 'locked'}"><svg viewBox="0 0 100 100"><use href="#cat" style="${coatStyle(k)}"/></svg><b>${ok ? c.name : '???'}</b><small>${ok ? 'Unlocked' : CAT_UNLOCK[k].toLocaleString() + ' fish'}</small></div>`;
+    }).join('');
+    $('tro-h').textContent = `Trophies · ${Object.keys(store.trophies).length} of ${TROPHIES.length}`;
+    $('tro-list').innerHTML = TROPHIES.map(t => {
+      const got = !!store.trophies[t[0]], cur = Math.min(v[t[3]] || 0, t[4]);
+      return `<div class="tro ${got ? 'got' : ''}"><span class="ic"><svg><use href="#i-trophy"/></svg></span><span><b>${t[1]}</b><small>${t[2]}</small></span><span class="pr">${got ? '✓' : t[4] > 1 ? cur + '/' + t[4] : ''}</span></div>`;
+    }).join('');
+  }
+  function dailyTreat() {
+    const now = new Date(), today = dateKey(now), y = new Date(); y.setDate(y.getDate() - 1);
+    const t = store.treat || { last: '', day: 0 };
+    if (t.last === today) return;
+    const day = t.last === dateKey(y) ? (t.day % 7) + 1 : 1, amt = TREATS[day - 1];
+    store.treat = { last: today, day };
+    const g = addFish(amt);
+    const tro = newTrophies();
+    persist(); renderHome();
+    if (!celebrate()) { tro.forEach(x => toast(x[1], x[2])); return; }
+    const days = TREATS.map((v, i) => `<div class="tday ${i < day - 1 ? 'got' : ''} ${i === day - 1 ? 'now' : ''}">Day ${i + 1}<b>${v}</b></div>`).join('');
+    runPops([{ html: `<svg class="art" viewBox="0 0 160 100"><use href="#sleeper" style="${coatStyle(day % catsUnlocked())}"/></svg><h2>Daily treat!</h2><p>${day > 1 ? `Day ${day} in a row! ` : 'Welcome back! '}Here’s <b>+${amt} fish</b>. Come back tomorrow for a bigger one.</p><div class="treats">${days}</div>`, btn: 'Yum!' }].concat(rewardPops(g)),
+      () => { renderHome(); tro.forEach(x => toast(x[1], x[2])); });
+  }
+
+  /* toasts for trophies */
+  const toastQ = [];
+  let toastOn = false;
+  function toast(title, sub) { toastQ.push([title, sub]); if (!toastOn) nextToast(); }
+  function nextToast() {
+    const t = toastQ.shift();
+    if (!t) { toastOn = false; return; }
+    toastOn = true;
+    const el = document.createElement('div');
+    el.className = 'ttoast';
+    el.innerHTML = `<svg><use href="#i-trophy"/></svg><span><b>Trophy: ${esc(t[0])}</b><small>${esc(t[1])}</small></span>`;
+    document.body.appendChild(el);
+    sfx('ding'); buzz('light');
+    setTimeout(() => el.classList.add('out'), 2600);
+    setTimeout(() => { el.remove(); nextToast(); }, 2950);
+  }
+
+  /* confetti */
+  let parts = [], raf = 0;
+  function confetti(count) {
+    if (!celebrate()) return;
+    let cv = $('confetti');
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const cols = ['#FFD66B', '#F6A6C1', '#8ED9C2', '#9CC8F2', '#C3B3F0', '#FFC49B', '#FF6B8A', '#FFFFFF'];
+    for (let i = 0; i < count; i++) {
+      parts.push({ x: W * (0.15 + Math.random() * 0.7), y: H * (0.3 + Math.random() * 0.15), vx: (Math.random() - 0.5) * 10, vy: -7 - Math.random() * 10,
+        a: Math.random() * 6, va: (Math.random() - 0.5) * 0.35, s: 6 + Math.random() * 6, c: cols[i % cols.length], k: i % 4, life: 0 });
+    }
+    const ctx = cv.getContext('2d');
+    const star = (r) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, t = i * Math.PI / 5 - Math.PI / 2; ctx.lineTo(Math.cos(t) * rr, Math.sin(t) * rr); } ctx.closePath(); ctx.fill(); };
+    function step() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      parts = parts.filter(p => p.y < H + 40 && p.life < 260);
+      for (const p of parts) {
+        p.vy += 0.28; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life++;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+        if (p.k === 0) ctx.fillRect(-p.s / 2, -p.s * 0.3, p.s, p.s * 0.6);
+        else if (p.k === 1) { ctx.beginPath(); ctx.arc(0, 0, p.s * 0.4, 0, 7); ctx.fill(); }
+        else if (p.k === 2) star(p.s * 0.7);
+        else { ctx.beginPath(); ctx.ellipse(0, 0, p.s * 0.6, p.s * 0.35, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.s * 0.5, 0); ctx.lineTo(p.s, -p.s * 0.35); ctx.lineTo(p.s, p.s * 0.35); ctx.fill(); }
+        ctx.restore();
+      }
+      if (parts.length) raf = requestAnimationFrame(step); else { raf = 0; ctx.clearRect(0, 0, W, H); }
+    }
+    if (!raf) raf = requestAnimationFrame(step);
+  }
+
+  /* cheers on the board */
+  function cellCenter(c) {
+    const w = $('board-wrap').getBoundingClientRect(), r = $('board').getBoundingClientRect(), k = r.width / (G.n * CS + 2 * PAD);
+    return { x: r.left - w.left + (PAD + (c % G.n) * CS + CS / 2) * k, y: r.top - w.top + (PAD + Math.floor(c / G.n) * CS + CS / 2) * k };
+  }
+  function floatText(c, text, cls) {
+    if (!celebrate()) return;
+    const p = cellCenter(c), el = document.createElement('div'), W = $('board-wrap').clientWidth;
+    el.className = 'float ' + (cls || '');
+    el.textContent = text;
+    el.style.left = Math.max(80, Math.min(W - 80, p.x)) + 'px'; el.style.top = p.y + 'px';
+    $('fx').appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+  function sparkle(c) {
+    if (!celebrate()) return;
+    const p = cellCenter(c);
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2, d = 28 + Math.random() * 22, el = document.createElement('i');
+      el.className = 'spark';
+      el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+      el.style.setProperty('--dx', Math.cos(a) * d + 'px'); el.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      el.style.background = ['#FFD66B', '#FFFFFF', '#F6A6C1'][i % 3];
+      $('fx').appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+  }
+  function sweep(c) {
+    if (!celebrate()) return;
+    const n = G.n, g = $('board').querySelector('.g-fx'), r = (c / n) | 0, k = c % n, cells = new Set();
+    if (!g) return;
+    for (let j = 0; j < n; j++) { cells.add(r * n + j); cells.add(j * n + k); }
+    G.reg.forEach((x, i) => { if (x === G.reg[c]) cells.add(i); });
+    let h = '';
+    cells.forEach(i => { h += `<rect class="sweep" x="${(i % n) * CS}" y="${((i / n) | 0) * CS}" width="${CS}" height="${CS}" style="animation-delay:${(Math.abs((i % n) - k) + Math.abs(((i / n) | 0) - r)) * 35}ms"/>`; });
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    el.innerHTML = h; g.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+  function banner(text, small) {
+    if (!celebrate()) return;
+    const el = document.createElement('div');
+    el.className = 'banner' + (small ? ' small' : '');
+    el.innerHTML = `<b>${esc(text)}</b>`;
+    $('fx').appendChild(el);
+    setTimeout(() => el.remove(), 1650);
+  }
 
   /* ================= GAME ================= */
   let G = null;
@@ -314,7 +552,8 @@
       kind, key, title, meta, n, reg, enc: E.encode(puzzle), seed,
       sol: puzzle.sol, solSet: new Set(puzzle.sol.map((c, r) => r * n + c)),
       peers: st.peers, U: st.U, colorIdx: assignColors(n, reg, seed),
-      coats: shuffled([...Array(n).keys()], E.rng(seed + 9)),
+      coats: (() => { const pool = shuffled([...Array(catsUnlocked()).keys()], E.rng(seed + 9)); return [...Array(n).keys()].map(i => pool[i % pool.length]); })(),
+      combo: 0,
       cells: new Array(n * n).fill(0), hearts: 3, mistakes: 0, hints: 0, time: 0, noHearts: false,
       undo: [], done: false, fresh: -1, bad: -1, hint: null
     };
@@ -469,15 +708,25 @@
   function clearHint() { if (G.hint) { G.hint = null; setMsg(); } }
   function placeCat(c) {
     if (heartsOn() && !G.solSet.has(c)) {
-      G.hearts--; G.mistakes++; G.cells[c] = 1; G.bad = c; G.badCat = true;
-      sfx('bad'); buzz('heavy');
+      G.hearts--; G.mistakes++; G.cells[c] = 1; G.bad = c; G.badCat = true; G.combo = 0;
+      sfx('bad'); buzz('heavy'); floatText(c, 'Oops!', 'bad');
       const hs = $('g-hearts').children[G.hearts]; if (hs) { hs.classList.add('pop'); setTimeout(() => hs.classList.remove('pop'), 500); }
       setMsg(G.hearts > 0 ? 'Not a spot for a cat. ' + (G.hearts === 1 ? 'Last heart!' : G.hearts + ' hearts left.') : 'Out of hearts.', 'bad');
       setTimeout(() => { if (G && G.bad === c) { G.bad = -1; G.badCat = false; render(); } }, 650);
       if (G.hearts <= 0) setTimeout(outOfHearts, 700);
       return;
     }
-    G.cells[c] = 2; G.fresh = c; sfx('cat'); buzz('medium');
+    G.cells[c] = 2; G.fresh = c; buzz('medium');
+    if (!G.solSet.has(c)) G.mistakes++;   // relaxed mode: counted quietly, shown at the end
+    if (heartsOn()) {
+      G.combo++;
+      sfx('cat', G.combo);
+      floatText(c, PRAISE[Math.min(PRAISE.length - 1, G.combo - 1)] + (G.combo >= 3 ? ' ×' + G.combo : ''), G.combo >= 3 ? 'big' : '');
+    } else { sfx('cat', 1); floatText(c, '+1'); }
+    sparkle(c); sweep(c);
+    const cats = G.cells.filter(v => v === 2).length;
+    if (cats === G.n - 1) setTimeout(() => banner('One more cat!', true), 380);
+    else if (cats === Math.ceil(G.n / 2) && !G.half) { G.half = true; setTimeout(() => banner('Halfway there!', true), 380); }
   }
   // Cross-out mode: a tap toggles ×, and a quick second tap on the × it just made places a cat.
   // Tapping an × later always clears it. Place-cat mode: a tap toggles a cat.
@@ -636,41 +885,82 @@
     if (cats.length !== G.n || !cats.every(c => G.solSet.has(c))) return;
     stopTimer();
     G.done = true; G.hint = null;
-    let best = false, extra = '';
-    const res = { t: Math.round(G.time), m: G.mistakes, h: G.hints };
+    const n = G.n, res = { t: Math.round(G.time), m: G.mistakes, h: G.hints };
+    res.s = starsOf(res);
+    let fish = 0, best = false, extra = '';
     if (G.kind === 'level') {
-      const prev = store.levels[G.level];
+      const prev = store.levels[G.level], prevS = prev ? (prev.s || starsOf(prev)) : 0;
       best = !!prev && res.t < prev.t;
-      if (!prev || res.t < prev.t) store.levels[G.level] = res;
+      fish = !prev ? baseFish(n) + 3 * res.s : res.s > prevS ? 3 * (res.s - prevS) + 2 : 2;
+      store.levels[G.level] = prev ? { t: Math.min(prev.t, res.t), m: Math.min(prev.m, res.m), h: Math.min(prev.h, res.h), s: Math.max(prevS, res.s) } : res;
     } else if (G.kind === 'daily') {
-      if (!store.daily[G.date]) store.daily[G.date] = res;
-      const s = streak(); extra = s > 1 ? `${s}-day streak!` : 'Come back tomorrow for a new one.';
-    } else store.free++;
+      const first = !store.daily[G.date];
+      if (first) store.daily[G.date] = res;
+      fish = first ? 2 * (baseFish(n) + 3 * res.s) : 2;
+      const sk = streak(); store.bestStreak = Math.max(store.bestStreak || 0, sk);
+      extra = sk > 1 ? `${sk}-day streak!` : 'Come back tomorrow for a new one.';
+    } else { store.free++; fish = baseFish(n) + 3 * res.s; }
+    const st = store.stats;
+    st.solved++;
+    if (res.m === 0 && res.h === 0) st.flawless++;
+    if (res.t < 60000) st.fast++;
+    if (n === 10) { st.big++; if (res.t < 300000) st.bigFast++; }
+    if (heartsOn() && G.hearts === 1) st.close++;
+    if (new Date().getHours() < 5) st.owl++;
+    if (G.kind === 'free' && G.diffLabel === 'Fiendish') st.fiendish++;
+    st.noHintRun = res.h === 0 ? st.noHintRun + 1 : 0;
+    st.bestNoHint = Math.max(st.bestNoHint, st.noHintRun);
+    const xp0 = levelInfo(store.fish), gain = addFish(fish), xp1 = levelInfo(store.fish);
+    const trophies = newTrophies(), pops = rewardPops(gain);
     delete store.saves[G.key];
     persist();
     setMsg('All cats are tucked in.');
     render(); sfx('win'); buzz('heavy');
+    confetti(170);
+    banner(G.kind === 'level' ? 'Level ' + (G.level + 1) + ' done!' : G.kind === 'daily' ? 'Daily done!' : 'Solved!');
     const title = WIN_TITLES[(G.seed >>> 0) % WIN_TITLES.length];
     setTimeout(() => {
       if (!G || !G.done || current !== 'game') return;
-      const nextBtn = G.kind === 'level' && G.level < LEVELS.length - 1 ? `<button class="btn primary" data-a="next">Next level</button>`
-        : G.kind === 'free' ? `<button class="btn primary" data-a="again">New puzzle</button>` : `<button class="btn primary" data-a="home">Done</button>`;
-      const back = G.kind === 'level' ? '<button class="btn ghost" data-a="levels">All levels</button>' : G.kind === 'free' ? '<button class="btn ghost" data-a="home">Home</button>' : '';
-      openSheet('win', `<svg class="art" viewBox="0 0 160 100"><use href="#sleeper" style="${coatStyle(G.coats[0])}"/></svg>
-        <h2>${esc(title)}</h2><p>All ${G.n} cats are fast asleep.</p>
-        <div class="row3"><div><b>${fmtTime(G.time)}</b><span>Time</span></div><div><b>${G.mistakes}</b><span>Mistakes</span></div><div><b>${G.hints}</b><span>Hints</span></div></div>
+      const g = G;
+      const nextBtn = g.kind === 'level' && g.level < LEVELS.length - 1 ? `<button class="btn primary" data-a="next">Next level</button>`
+        : g.kind === 'free' ? `<button class="btn primary" data-a="again">New puzzle</button>` : `<button class="btn primary" data-a="home">Done</button>`;
+      const back = g.kind === 'level' ? '<button class="btn ghost" data-a="levels">All levels</button>' : g.kind === 'free' ? '<button class="btn ghost" data-a="home">Home</button>' : '';
+      const labels = ['Solved', 'No mistakes', 'No hints'], earned = [true, res.m === 0, res.h === 0];
+      const starsHtml = earned.map((on, i) => `<svg class="${on ? 'on' : ''}" style="animation-delay:${250 + i * 300}ms"><use href="#i-star"/></svg>`).join('');
+      const leveled = gain.l1 > gain.l0;
+      openSheet('win', `<h2>${esc(title)}</h2>
+        <div class="stars3">${starsHtml}</div>
+        <div class="star-l">${labels.map((l, i) => `<span class="${earned[i] ? 'on' : ''}">${l}</span>`).join('')}</div>
+        <div class="row3"><div><b>${fmtTime(g.time)}</b><span>Time</span></div><div><b>${g.mistakes}</b><span>Mistakes</span></div><div><b>${g.hints}</b><span>Hints</span></div></div>
+        <div class="gain"><svg><use href="#i-fish"/></svg><b id="gain-n">+0</b><span>fish</span></div>
+        <div class="xp"><div class="xp-top"><span>Level ${xp1.L} · ${xp1.rank} ${leveled ? '<span class="lvlup">Level up!</span>' : ''}</span><span>${Math.floor(xp1.into)}/${xp1.need}</span></div><span class="xpbar"><i id="xp-fill" style="width:${leveled ? 0 : xp0.pct}%"></i></span></div>
         ${best ? '<p class="best">New best time!</p>' : extra ? `<p class="best">${esc(extra)}</p>` : ''}${nextBtn}${back}`, sh => {
-        const on = (a, f) => { const b = sh.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
-        on('next', () => { closeSheet(); stack.pop(); startLevel(G.level + 1); });
-        on('again', () => { closeSheet(); startFree(false); });
-        on('home', () => { closeSheet(); stack.length = 1; showScreen('home'); });
-        on('levels', () => { closeSheet(); stack.length = 1; go('levels'); });
+        const on = (a, f) => { const b = sh.querySelector(`[data-a=${a}]`); if (b) b.onclick = () => { closeSheet(); runPops(pops, f); }; };
+        on('next', () => { stack.pop(); startLevel(g.level + 1); });
+        on('again', () => startFree(false));
+        on('home', () => { stack.length = 1; showScreen('home'); });
+        on('levels', () => { stack.length = 1; go('levels'); });
       });
-    }, 1100);
+      earned.forEach((on, i) => { if (on) setTimeout(() => { sfx('star', i); buzz('light'); }, 300 + i * 300); });
+      const t0 = performance.now(), dur = 800, el = $('gain-n');
+      let shown = -1;
+      setTimeout(() => {
+        $('xp-fill') && ($('xp-fill').style.width = xp1.pct + '%');
+        (function count() {
+          const k = Math.min(1, (performance.now() - t0 - 900) / dur);
+          const v = Math.round(fish * Math.max(0, k));
+          if (k >= 0 && el && v !== shown) { el.textContent = '+' + v; if (v % 2 === 0) sfx('coin'); shown = v; }
+          if (k < 1 && document.body.contains(el)) requestAnimationFrame(count);
+        })();
+      }, 900);
+      trophies.forEach((t, i) => setTimeout(() => toast(t[1], t[2]), 1600 + i * 200));
+    }, celebrate() ? 1500 : 900);
   }
 
   /* boot */
   stack.push('home');
   showScreen('home');
+  setTimeout(dailyTreat, 700);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'home' && $('overlay').hidden) dailyTreat(); });
   window.CatnapDebug = { get G() { return G; }, store: () => store };
 })();

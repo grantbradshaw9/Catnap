@@ -18,6 +18,9 @@
       <ellipse cx="41" cy="89" rx="7" ry="4.5" fill="var(--coat)" stroke="var(--line)" stroke-width="3.5"/>
       <ellipse cx="59" cy="89" rx="7" ry="4.5" fill="var(--coat)" stroke="var(--line)" stroke-width="3.5"/>
       <path d="M20 46 L22 12 L40 25 Q50 22 60 25 L78 12 L80 46 C80 62 67 70 50 70 C33 70 20 62 20 46 Z" fill="var(--coat)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M21 34 L22 12 L40 25 Q36 33 28 37 Z" fill="var(--patch, transparent)"/>
+      <path d="M79 34 L78 12 L60 25 Q64 33 72 37 Z" fill="var(--patch2, transparent)"/>
+      <path d="M36 50 Q50 40 64 50 Q64 63 50 66 Q36 63 36 50 Z" fill="var(--mask, transparent)"/>
       <path d="M27 21 L28 33 L36 27 Z M73 21 L72 33 L64 27 Z" fill="#F29BAE"/>
       <path d="M44 27 L45 35 M50 25 L50 34 M56 27 L55 35" stroke="var(--stripe)" stroke-width="3.5" stroke-linecap="round"/>
       <ellipse cx="37" cy="46" rx="4.6" ry="5.6" fill="var(--eye)"/>
@@ -49,6 +52,10 @@
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c3-5.2 9.5-6.4 13.6-3.1L20.5 6v12l-4.4-2.9C12 18.4 5.5 17.2 2.5 12z" fill="currentColor"/><circle cx="7.6" cy="11" r="1.3" fill="#221C3F"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.1 6.7.85-4.95 4.6 1.3 6.65L12 17.15 6 20.4l1.3-6.65-4.95-4.6 6.7-.85z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10V8a5 5 0 01-10 0zM7 5.5H4a3 3 0 003 4.2M17 5.5h3a3 3 0 01-3 4.2M12 13v3.5M8.5 20.5h7M9.5 16.5h5v4h-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5.5" cy="10.5" rx="2.2" ry="2.7"/><ellipse cx="9.5" cy="6.5" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="6.5" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="10.5" rx="2.2" ry="2.7"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z M12 6v13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
@@ -57,6 +64,11 @@
 
 <!-- HOME -->
 <section class="screen" id="s-home">
+  <button class="hud" id="b-hud" aria-label="Your level and fish">
+    <span class="lvl-badge" id="hud-lvl">1</span>
+    <span class="hud-mid"><span class="hud-rank"><b id="hud-rank">Kitten</b><span id="hud-xpt">0/60</span></span><span class="xpbar"><i id="hud-xp"></i></span></span>
+    <span class="fishc"><svg><use href="#i-fish"/></svg><b id="hud-fish">0</b></span>
+  </button>
   <div class="home-sky">
     <svg class="sky-art" viewBox="0 0 360 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       <g fill="#FFF5EA">
@@ -85,7 +97,8 @@
     <div class="home-cards">
       <button class="card" id="b-daily"><span class="card-t">Daily puzzle</span><span class="card-s" id="daily-sub">Today</span></button>
       <button class="card" id="b-levels"><span class="card-t">Levels</span><span class="card-s" id="levels-sub">0 of 1000</span><span class="bar"><i id="levels-bar"></i></span></button>
-      <button class="card" id="b-free"><span class="card-t">Free play</span><span class="card-s">Endless puzzles, any size</span></button>
+      <button class="card" id="b-free"><span class="card-t">Free play</span><span class="card-s">Endless, any size</span></button>
+      <button class="card" id="b-coll"><span class="card-t">Cats &amp; trophies</span><span class="card-s" id="coll-sub">3 of 13 cats</span></button>
     </div>
     <div class="home-foot">
       <button class="chip" id="b-howto"><svg><use href="#i-book"/></svg>How to play</button>
@@ -126,6 +139,7 @@
   <div class="g-status"><span id="g-timer">0:00</span><span id="g-progress">0 of 5 cats</span></div>
   <div class="board-wrap" id="board-wrap">
     <svg id="board" aria-label="Puzzle board"></svg>
+    <div class="fx" id="fx"></div>
   </div>
   <div class="msg" id="msg"></div>
   <nav class="tools">
@@ -157,6 +171,18 @@
     </ul>
     <p class="how-note">Nothing gets crossed out for you. Stuck? A hint highlights the next deduction and explains it, but you make the move.</p>
     <p class="fine">Every puzzle has exactly one answer and can be solved by logic alone, no guessing.</p>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="screen" id="s-coll" hidden>
+  <header class="top"><button class="icon-btn" data-back aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Cats &amp; trophies</h2><span class="top-r" id="coll-fish"></span></header>
+  <div class="scroll pad">
+    <div class="coll-lvl" id="coll-lvl"></div>
+    <h3 class="label" id="cats-h">Cats</h3>
+    <div class="cat-grid" id="cat-grid"></div>
+    <h3 class="label" id="tro-h">Trophies</h3>
+    <div id="tro-list"></div>
   </div>
 </section>
 

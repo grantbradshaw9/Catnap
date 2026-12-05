@@ -22,4 +22,6 @@ Download **Catnap.apk** from the [latest release](../../releases/latest) on your
 - `android/` is a tiny WebView wrapper that loads the game from the app's own files
 - `.github/workflows/build.yml` builds, signs and publishes the APK on every push to `main`
 
+The signing key in `android/signing/` is deliberately public so any build of this repo can update an existing install. Only install APKs from this repo's own Releases page.
+
 Fonts: Fredoka and Nunito, SIL Open Font License (see `web/fonts/OFL.txt`).

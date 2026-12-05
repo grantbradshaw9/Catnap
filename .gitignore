@@ -3,6 +3,7 @@ android/build/
 android/app/build/
 android/local.properties
 *.p12
+!android/signing/catnap.p12
 *.jks
 *.keystore
 .DS_Store

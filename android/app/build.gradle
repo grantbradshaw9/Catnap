@@ -3,7 +3,10 @@ plugins {
 }
 
 def env = System.getenv()
-def keystore = env['CATNAP_KEYSTORE']
+// A private key from the CATNAP_KEYSTORE secret wins; otherwise the repo's own key is used so
+// every build is signed the same way and installs over the previous one.
+def keystore = env['CATNAP_KEYSTORE'] ?: rootProject.file('signing/catnap.p12').path
+def keystorePass = env['CATNAP_KEYSTORE'] ? env['CATNAP_KEYSTORE_PASSWORD'] : 'catnap-public-key'
 
 android {
     namespace 'app.catnap.puzzle'
@@ -19,12 +22,12 @@ android {
 
     signingConfigs {
         release {
-            if (keystore) {
+            if (file(keystore).exists()) {
                 storeFile file(keystore)
                 storeType 'pkcs12'
-                storePassword env['CATNAP_KEYSTORE_PASSWORD']
+                storePassword keystorePass
                 keyAlias env['CATNAP_KEY_ALIAS'] ?: 'catnap'
-                keyPassword env['CATNAP_KEYSTORE_PASSWORD']
+                keyPassword keystorePass
             }
         }
     }
@@ -32,7 +35,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 

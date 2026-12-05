@@ -33,8 +33,6 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/catnap.p12"
             echo "CATNAP_KEYSTORE=$RUNNER_TEMP/catnap.p12" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No CATNAP_KEYSTORE_B64 secret, so this APK is signed with a throwaway key and can't update an earlier install."
           fi
 
       - name: Build

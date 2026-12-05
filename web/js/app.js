@@ -268,14 +268,14 @@
   const SETTINGS = [
     ['hearts', 'Hearts', 'A cat in the wrong spot costs one of three hearts. Off: a relaxed game where clashes are shown instead.'],
     ['conflicts', 'Show clashes', 'Tint cats that break a rule, and any row, column or room left with no free square.'],
-    ['tapOrder', 'First tap', 'What a single tap puts down.'],
+    ['tapOrder', 'Tap to', 'Cross out: tap toggles ×, double-tap or hold for a cat. Place cat: tap toggles a cat, hold for ×.'],
     ['sound', 'Sounds', 'Soft taps and little mews.'],
     ['haptics', 'Vibration', 'A light tick on each move.']
   ];
   function renderSettings() {
     $('set-list').innerHTML = SETTINGS.map(([k, t, d]) => {
       const v = store.settings[k];
-      const ctl = k === 'tapOrder' ? `<span class="pill">${v === 'x' ? '× first' : 'Cat first'}</span>` : '<span class="sw"></span>';
+      const ctl = k === 'tapOrder' ? `<span class="pill">${v === 'x' ? 'Cross out' : 'Place cat'}</span>` : '<span class="sw"></span>';
       return `<button class="set" data-k="${k}" role="${k === 'tapOrder' ? 'button' : 'switch'}" aria-checked="${!!v}"><span><b>${t}</b><small>${d}</small></span>${ctl}</button>`;
     }).join('');
     const days = Object.keys(store.daily).length;
@@ -459,7 +459,7 @@
     m.className = 'msg' + (cls ? ' ' + cls : '');
     if (text) { m.textContent = text; return; }
     const tipFor = G && G.kind === 'level' && G.level < 3
-      ? 'Tap a square once for ×, twice for a cat. Drag to mark lots of ×.'
+      ? 'Tap to cross a square out, tap again to clear it. Double-tap or hold to place a cat.'
       : 'One cat per row, column and room. Cats can’t touch, even at corners.';
     m.textContent = tipFor;
   }
@@ -479,16 +479,24 @@
     }
     G.cells[c] = 2; G.fresh = c; sfx('cat'); buzz('medium');
   }
+  // Cross-out mode: a tap toggles ×, and a quick second tap on the × it just made places a cat.
+  // Tapping an × later always clears it. Place-cat mode: a tap toggles a cat.
+  let lastX = { c: -1, t: 0 };
+  const DOUBLE_MS = 330;
   function tap(c) {
-    const v = G.cells[c];
-    pushUndo();
+    const v = G.cells[c], now = performance.now();
     if (store.settings.tapOrder === 'x') {
-      if (v === 0) { G.cells[c] = 1; sfx('x'); buzz('light'); }
-      else if (v === 1) placeCat(c);
-      else { G.cells[c] = 0; sfx('clear'); buzz('light'); }
+      if (v === 1 && lastX.c === c && now - lastX.t < DOUBLE_MS) {
+        lastX = { c: -1, t: 0 };
+        placeCat(c);              // same undo step as the × it replaces
+      } else {
+        pushUndo();
+        if (v === 0) { G.cells[c] = 1; lastX = { c, t: now }; sfx('x'); buzz('light'); }
+        else { G.cells[c] = 0; lastX = { c: -1, t: 0 }; sfx('clear'); buzz('light'); }
+      }
     } else {
+      pushUndo();
       if (v === 0) placeCat(c);
-      else if (v === 2) { G.cells[c] = 1; sfx('x'); buzz('light'); }
       else { G.cells[c] = 0; sfx('clear'); buzz('light'); }
     }
     commit();
@@ -518,7 +526,8 @@
     P.t = setTimeout(() => {
       if (!P || P.moved) return;
       P.long = true;
-      if (G.cells[c] !== 2) { pushUndo(P.snap); placeCat(c); commit(); }
+      if (store.settings.tapOrder === 'x') { if (G.cells[c] !== 2) { pushUndo(P.snap); placeCat(c); commit(); } }
+      else if (G.cells[c] === 0) { pushUndo(P.snap); G.cells[c] = 1; sfx('x'); buzz('medium'); commit(); }
     }, 420);
   });
   $('board').addEventListener('pointermove', e => {

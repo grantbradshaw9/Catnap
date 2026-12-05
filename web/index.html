@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Catnap</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cat" viewBox="0 0 100 100">
+      <path d="M68 86 C90 88 95 66 84 57" fill="none" stroke="var(--line)" stroke-width="13" stroke-linecap="round"/>
+      <path d="M68 86 C90 88 95 66 84 57" fill="none" stroke="var(--coat)" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M27 89 C23 68 34 56 50 56 C66 56 77 68 73 89 Z" fill="var(--coat)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M41 63 Q50 69 59 63 L58 80 Q50 84 42 80 Z" fill="var(--belly)"/>
+      <ellipse cx="41" cy="89" rx="7" ry="4.5" fill="var(--coat)" stroke="var(--line)" stroke-width="3.5"/>
+      <ellipse cx="59" cy="89" rx="7" ry="4.5" fill="var(--coat)" stroke="var(--line)" stroke-width="3.5"/>
+      <path d="M20 46 L22 12 L40 25 Q50 22 60 25 L78 12 L80 46 C80 62 67 70 50 70 C33 70 20 62 20 46 Z" fill="var(--coat)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M27 21 L28 33 L36 27 Z M73 21 L72 33 L64 27 Z" fill="#F29BAE"/>
+      <path d="M44 27 L45 35 M50 25 L50 34 M56 27 L55 35" stroke="var(--stripe)" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="37" cy="46" rx="4.6" ry="5.6" fill="var(--eye)"/>
+      <ellipse cx="63" cy="46" rx="4.6" ry="5.6" fill="var(--eye)"/>
+      <circle cx="38.6" cy="44" r="1.6" fill="#fff"/>
+      <circle cx="64.6" cy="44" r="1.6" fill="#fff"/>
+      <circle cx="29" cy="55" r="4.5" fill="#F48FA6" opacity=".5"/>
+      <circle cx="71" cy="55" r="4.5" fill="#F48FA6" opacity=".5"/>
+      <path d="M46.5 53 L53.5 53 L50 57 Z" fill="#E06C86"/>
+      <path d="M50 57 Q47 62 43.5 59.5 M50 57 Q53 62 56.5 59.5" fill="none" stroke="var(--line)" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sleeper" viewBox="0 0 160 100">
+      <ellipse cx="82" cy="90" rx="62" ry="7" fill="#000" opacity=".18"/>
+      <path d="M34 78 C10 76 14 46 40 44 C58 22 112 22 128 46 C146 56 144 84 120 86 L44 86 C38 86 35 82 34 78 Z" fill="var(--coat)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M70 34 Q74 46 70 58 M86 30 Q90 44 86 58 M102 34 Q106 46 102 58" fill="none" stroke="var(--stripe)" stroke-width="4" stroke-linecap="round"/>
+      <path d="M118 86 C142 88 152 70 138 62 C128 58 116 66 104 74" fill="var(--coat)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M26 58 L24 34 L38 44 Q46 41 54 44 L64 34 L64 60 C64 74 54 82 44 82 C32 82 25 72 26 58 Z" fill="var(--coat)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M29 42 L30 50 L35 46 Z M60 42 L60 50 L55 46 Z" fill="#F29BAE"/>
+      <path d="M33 62 Q37 66 41 62 M47 62 Q51 66 55 62" fill="none" stroke="var(--line)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M42 69 L46 69 L44 71.5 Z" fill="#E06C86"/>
+      <circle cx="33" cy="70" r="3.4" fill="#F48FA6" opacity=".5"/>
+      <circle cx="56" cy="70" r="3.4" fill="#F48FA6" opacity=".5"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4.5 12H14a6 6 0 010 12h-2" transform="translate(0 -3)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.4-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z M12 6v13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+
+<!-- HOME -->
+<section class="screen" id="s-home">
+  <div class="home-sky">
+    <svg class="sky-art" viewBox="0 0 360 230" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g fill="#FFF5EA">
+        <circle cx="30" cy="30" r="1.6" opacity=".7"/><circle cx="92" cy="18" r="1.2" opacity=".6"/><circle cx="150" cy="44" r="1.8" opacity=".8"/>
+        <circle cx="206" cy="14" r="1.3" opacity=".6"/><circle cx="330" cy="40" r="1.6" opacity=".7"/><circle cx="60" cy="76" r="1.1" opacity=".5"/>
+        <circle cx="300" cy="96" r="1.2" opacity=".5"/><circle cx="20" cy="120" r="1.4" opacity=".6"/><circle cx="342" cy="140" r="1.2" opacity=".5"/>
+        <path class="twinkle" d="M118 92 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" opacity=".9"/>
+        <path class="twinkle t2" d="M246 70 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z" opacity=".9"/>
+      </g>
+      <circle cx="286" cy="52" r="30" fill="#FFD66B"/>
+      <circle cx="302" cy="42" r="27" fill="#221C3F"/>
+      <g class="zzz" fill="#C9BFE6" font-family="Fredoka, sans-serif" font-weight="600">
+        <text x="226" y="132" font-size="16">z</text><text x="240" y="114" font-size="21">z</text><text x="258" y="92" font-size="27">Z</text>
+      </g>
+      <g transform="translate(70 128) skewX(-14)">
+        <rect x="0" y="0" width="230" height="92" rx="10" fill="#2B2238"/>
+        <g id="quilt"></g>
+      </g>
+      <use href="#sleeper" x="102" y="88" width="160" height="100" style="--coat:#F4A259;--stripe:#D97B2B;--line:#2B2238"/>
+    </svg>
+  </div>
+  <div class="home-body">
+    <h1 class="logo">Catnap</h1>
+    <p class="tag">Find every cat a quiet spot to sleep.</p>
+    <button class="btn primary big" id="b-continue"><span id="continue-label">Play level 1</span><small id="continue-sub">5×5</small></button>
+    <div class="home-cards">
+      <button class="card" id="b-daily"><span class="card-t">Daily puzzle</span><span class="card-s" id="daily-sub">Today</span></button>
+      <button class="card" id="b-levels"><span class="card-t">Levels</span><span class="card-s" id="levels-sub">0 of 1000</span><span class="bar"><i id="levels-bar"></i></span></button>
+      <button class="card" id="b-free"><span class="card-t">Free play</span><span class="card-s">Endless puzzles, any size</span></button>
+    </div>
+    <div class="home-foot">
+      <button class="chip" id="b-howto"><svg><use href="#i-book"/></svg>How to play</button>
+      <button class="chip" id="b-settings"><svg><use href="#i-gear"/></svg>Settings</button>
+    </div>
+    <p class="fine">No ads. No internet. Just cats.</p>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="screen" id="s-levels" hidden>
+  <header class="top"><button class="icon-btn" data-back aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Levels</h2><span class="top-r" id="levels-count"></span></header>
+  <div class="scroll" id="levels-list"></div>
+</section>
+
+<!-- FREE PLAY -->
+<section class="screen" id="s-free" hidden>
+  <header class="top"><button class="icon-btn" data-back aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Free play</h2><span class="top-r"></span></header>
+  <div class="scroll pad">
+    <h3 class="label">Board size</h3>
+    <div class="seg" id="free-size"></div>
+    <h3 class="label">Difficulty</h3>
+    <div class="seg" id="free-diff"></div>
+    <div id="free-preview" class="free-preview"></div>
+    <button class="btn primary big" id="b-free-start">New puzzle</button>
+    <button class="btn ghost" id="b-free-resume" hidden></button>
+    <p class="fine" id="free-count"></p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="s-game" hidden>
+  <header class="top">
+    <button class="icon-btn" data-back aria-label="Back"><svg><use href="#i-back"/></svg></button>
+    <div class="g-title"><h2 id="g-name">Level 1</h2><span id="g-meta">5×5</span></div>
+    <div class="hearts" id="g-hearts"></div>
+  </header>
+  <div class="g-status"><span id="g-timer">0:00</span><span id="g-progress">0 of 5 cats</span></div>
+  <div class="board-wrap" id="board-wrap">
+    <svg id="board" aria-label="Puzzle board"></svg>
+  </div>
+  <div class="msg" id="msg"></div>
+  <nav class="tools">
+    <button class="tool" id="t-undo"><svg><use href="#i-undo"/></svg><span>Undo</span></button>
+    <button class="tool" id="t-hint"><svg><use href="#i-hint"/></svg><span>Hint</span></button>
+    <button class="tool" id="t-restart"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
+  </nav>
+</section>
+
+<!-- HOW TO -->
+<section class="screen" id="s-howto" hidden>
+  <header class="top"><button class="icon-btn" data-back aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>How to play</h2><span class="top-r"></span></header>
+  <div class="scroll pad howto">
+    <div class="how-board" id="how-board"></div>
+    <p class="how-lead">Every cat needs its own quiet spot. Place one cat so that:</p>
+    <ol class="rules">
+      <li><b>Each row</b> has exactly one cat.</li>
+      <li><b>Each column</b> has exactly one cat.</li>
+      <li><b>Each coloured room</b> has exactly one cat.</li>
+      <li><b>No two cats touch</b>, not even corner to corner.</li>
+    </ol>
+    <div class="how-touch"><div id="how-touch"></div><p>A cat rules out every square around it, plus its whole row, column and room.</p></div>
+    <h3 class="label">Controls</h3>
+    <ul class="controls">
+      <li><span class="k">Tap</span>Mark a square with × (tap again for a cat, again to clear).</li>
+      <li><span class="k">Drag</span>Mark lots of squares with × in one swipe.</li>
+      <li><span class="k">Hold</span>Drop a cat straight in.</li>
+      <li><span class="k heart"><svg><use href="#i-heart"/></svg></span>A cat in the wrong spot costs a heart. Lose all three and you can start over or keep going. Hearts can be turned off in Settings.</li>
+    </ul>
+    <p class="how-note">Nothing gets crossed out for you. Stuck? A hint highlights the next deduction and explains it, but you make the move.</p>
+    <p class="fine">Every puzzle has exactly one answer and can be solved by logic alone, no guessing.</p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="s-settings" hidden>
+  <header class="top"><button class="icon-btn" data-back aria-label="Back"><svg><use href="#i-back"/></svg></button><h2>Settings</h2><span class="top-r"></span></header>
+  <div class="scroll pad">
+    <div class="set-list" id="set-list"></div>
+    <h3 class="label">Progress</h3>
+    <div class="stats" id="stats"></div>
+    <button class="btn danger" id="b-reset">Reset all progress</button>
+    <p class="fine">Catnap v<span id="ver">1.0</span>. Everything stays on this phone. The app has no internet permission, so it can’t show ads or send data anywhere.</p>
+  </div>
+</section>
+
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
